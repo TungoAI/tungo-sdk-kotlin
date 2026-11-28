@@ -3,9 +3,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo02.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" />
-  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" width="240" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-kotlin/main/.github/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-kotlin/main/.github/logo.svg" />
+  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/tungo-sdk-kotlin/main/.github/logo.svg" width="240" />
 </picture>
 
 # Tungo SDK для Kotlin
@@ -18,7 +18,7 @@
 
 [English](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/README.md) · **Русский** · [Қазақша](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/README.kk.md)
 
-[tungo.kz](https://tungo.kz) · [Быстрый старт](#быстрый-старт) · [Справочник API](#справочник-api) · [История изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md) · [Обращения](https://github.com/TungoAI/tungo-sdk-kotlin/issues)
+[tungo.kz](https://tungo.kz) · [Быстрый старт](#быстрый-старт) · [Справочник API](#справочник-api) · [История изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md) · [Поддержка](https://app.tungo.kz)
 
 </div>
 
@@ -28,25 +28,27 @@
 
 Библиотека создаётся из OpenAPI-контракта API, поэтому её методы и модели всегда соответствуют контракту, из которого она собрана.
 
-> Полная версия с примечаниями, относящимися только к этому языку, — в [английском README](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/README.md).
-
 ## Требования
 
-Поддерживаемые версии и зависимости перечислены в [английском README](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/README.md#requirements).
+Kotlin 2.0 или новее на JVM 8 или новее; библиотека компилируется в байт-код Java 8 и использует только API Java 8, поэтому работает и на Android (API 21+). Она зависит от OkHttp 4.12.0, kotlinx-coroutines 1.9.0 и kotlinx-serialization-json 1.7.3. Каждая операция — suspend-функция; вызывайте её из корутины.
 
 ## Установка
 
+Gradle (Kotlin DSL):
+
 ```kotlin
 dependencies {
-    implementation("kz.tungo:tungo-sdk-kotlin:1.0.0")
+    implementation("kz.tungo:tungo-sdk-kotlin:2.0.0")
 }
 ```
+
+Maven:
 
 ```xml
 <dependency>
   <groupId>kz.tungo</groupId>
   <artifactId>tungo-sdk-kotlin</artifactId>
-  <version>1.0.0</version>
+  <version>2.0.0</version>
 </dependency>
 ```
 
@@ -120,6 +122,8 @@ val response = client.companies.withRawResponse.list()
 println("${response.status} ${response.requestId} ${response.rateLimit?.remaining}")
 ```
 
+Методы уровня компании и организации принимают `companyId` / `workspaceId`; если аргумент опущен, используется значение клиента по умолчанию (параметры `companyId`, `workspaceId` или переменные окружения `TUNGO_COMPANY_ID`, `TUNGO_WORKSPACE_ID`). Переданный `OkHttpClient` предоставляет свой пул соединений, прокси, перехватчики и настройки TLS; SDK применяет поверх него собственные тайм-ауты и не закрывает его в `close()`.
+
 ## Ошибки
 
 Любой сбой — подтип базовой ошибки SDK. Ответ с HTTP-ошибкой превращается в ошибку API, тип которой выбирается по полю `error.type` тела ответа, а если тело не является стандартной ошибкой API — по HTTP-статусу:
@@ -158,6 +162,8 @@ try {
 }
 ```
 
+Базовый класс — `TungoException`. Ошибки API — `TungoApiException` и его подклассы `InvalidRequestException`, `AuthenticationException`, `PaymentRequiredException`, `PermissionDeniedException`, `NotFoundException`, `ConflictException`, `GoneException`, `LimitException`, `InternalServerException` и `ServiceUnavailableException`. Локальные сбои — `TungoConnectionException`, `TungoTimeoutException` (у попытки HTTP истекло время) с подклассом `TungoWaitTimeoutException` (истёк срок ожидающего помощника; ни один запрос не завершился ошибкой), `TungoDecodeException`, `TungoConfigException`, `TungoValidationException`, `TungoPaginationException` и `WebhookVerificationException`. Отмена никогда не оборачивается: отменённый вызов, как обычно, выбрасывает `CancellationException`.
+
 ## Повторы и тайм-ауты
 
 Запрос повторяется до 2 раз (всего 3 попытки) при ошибках соединения, тайм-аутах и статусах 408, 429, 500, 502, 503 и 504, но только когда повтор безопасен: запросы `GET`, `HEAD`, `PUT` и `DELETE`, а также `POST` и `PATCH` тех операций, у которых контракт объявляет заголовок `Idempotency-Key`. Для них SDK сам создаёт случайный ключ и использует его во всех попытках; можно передать свой. Другие операции ключ не отправляют, даже переданный: API его там не учитывает.
@@ -184,6 +190,8 @@ val job = client.batches.createEsfPurchases(
 println(job.id)
 ```
 
+Заголовок сервера `Retry-After` (или `retry-after-ms`) учитывается, если он запрашивает положительную задержку не более 60 s; ноль, отрицательное число или дата в прошлом означают вычисленную паузу, но никогда не немедленный повтор. Тайм-аут соединения по умолчанию — 30 s (`connectTimeout`), он отделён от тайм-аута попытки.
+
 ## Постраничная выдача
 
 Списки выдаются по курсору (`{ data, next_cursor }`). Обычный метод возвращает одну типизированную страницу, которая знает, есть ли следующая, и умеет её запросить. Вариант с автоматическим перелистыванием — ленивый итератор: он запрашивает следующую страницу только когда она нужна, сохраняет ваши фильтры и прекращает запросы, как только вы прекращаете обход.
@@ -201,6 +209,8 @@ client.proposals.listAll(status = "draft")
     .take(120)
     .collect { proposal -> println(proposal.id) }
 ```
+
+Страница — это `Page<Item, Response>`: `data`, `nextCursor`, `hasNext`, `next()`, а также `body` / `response` для остальной части ответа. Функции `...All` возвращают холодный `Flow`. Курсор, вернувшийся повторно при перелистывании (сервер присылает A, B, а затем снова A), останавливает обход исключением `TungoPaginationException` вместо бесконечного цикла.
 
 ## Потоковая передача
 
@@ -224,6 +234,27 @@ val turn = client.chat.streamTurn(ChatMessageRequest(message = "А за нояб
     if (event is ChatEventText) print(event.delta)
 }
 println("dialog ${turn.dialogId}, turn ${turn.turnNo}: ${turn.text}")
+```
+
+Неизвестные типы событий доставляются как `ChatEvent.Unknown`, а не вызывают ошибку. `withRawResponse.createStream(...) { stream -> ... }` даёт заголовки ответа вместе с событиями; `stream.dialogId` и `stream.turnNo` читают `X-Dialog-Id` и `X-Turn-No`.
+
+- Flow холодный: каждый сбор заново отправляет запрос. Для операции с ключом идемпотентности (`createStream`) ключ фиксируется при создании flow, поэтому повторный сбор того же flow повторяет тот же ход, а не начинает второй; для нового хода вызовите функцию ещё раз.
+- Ход завершается только событием `done`. Если поток заканчивается без него (например, при обрыве соединения), `streamTurn` и `accumulate` выбрасывают `TungoDecodeException`, а не возвращают частичный текст; сбор исходного flow просто завершается, а `ChatStreamAccumulator.isComplete` позволяет различить эти два случая.
+- Любое событие ошибки в ходе заставляет `streamTurn` и `accumulate` выбросить `TungoApiException`, даже если его данные не соответствуют контракту (исходный flow отдаёт такое событие как `ChatEvent.Unknown` с типом `error`).
+- Успешный ответ, который не является `text/event-stream` (JSON, HTML-страница прокси), — это `TungoDecodeException`, а не пустой поток. Исключение — завершённый ход чата, который API воспроизводит при повторном `Idempotency-Key` (`application/json` с `Idempotent-Replayed: true`): его сохранённый результат приходит в виде событий этого хода и заканчивается событиями `next` (дальнейшие вопросы и следующее действие, если они есть) и `done`.
+- Поток ленты (`feed.listEvents`) разбирает события с именем `feed`; событие с именем `error` завершает flow исключением `TungoApiException` с его кодом и сообщением, а события с другими именами пропускаются.
+
+## Скачивание файлов
+
+Операции, которые отвечают файлом (`chat.download_file` — файлы Excel, Word, PDF и CSV, собранные ИИ; `proposals.export` и `batches.export` — xlsx, csv или pdf), возвращают скачанный файл: его байты, имя файла из заголовка `Content-Disposition` (UTF-8 `filename*`, если он есть, иначе `filename`; имени нет, если сервер его не прислал) и `Content-Type`. Файл целиком читается в память. Ошибки, повторы и таймауты — такие же, как у остальных запросов. Имя файла — предложение сервера, а не безопасный путь: не стройте из него путь без проверки.
+
+```kotlin
+// Export a proposal as PDF and save it under the name the server suggests.
+val file = client.proposals.export("P-000123", format = GetCompanyProposalExportFormat.PDF)
+// The name is the server's suggestion, not a safe path: strip the separators. dir is the target folder.
+val name = file.filename?.replace(Regex("[/\\\\]"), "_") ?: "proposal.pdf"
+File(dir, name).writeBytes(file.content)
+println("$name: ${file.size} bytes, ${file.contentType}, request ${file.requestId}")
 ```
 
 ## Вебхуки
@@ -272,27 +303,57 @@ println(TungoMoney.formatTiyn(123456, "USD"))       // 1 234,56 $
 println(TungoMoney.isValidBinIin("990140000017"))
 ```
 
+`toTiyn` принимает также `BigDecimal`. Перегрузка для `Double` переводит число через его кратчайшее десятичное представление.
+
+## Модели
+
+Запросы и ответы — `@Serializable` data-классы в `kz.tungo.sdk.kotlin.models`. Разбор строг к контракту и терпим к добавлениям: неизвестное свойство, новое значение перечисления, новый вариант объединения и `null` или отсутствующее необязательное свойство никогда не вызывают ошибку; отсутствующее обязательное свойство или значение неверного типа JSON (число там, где ожидается строка, дробное число там, где ожидается целое) завершает вызов ошибкой `TungoDecodeException`, которая сохраняет статус, заголовки и тело. Остаётся одна поблажка kotlinx-serialization: число в кавычках принимается для числового свойства. Перечисления открытые: перечисление — это value-класс над значением в формате передачи с константой для каждого известного значения, поэтому значение, добавленное API позже, сохраняется (`isKnown` равно false), а не вызывает ошибку. Размеченные объединения (события потоков, события вебхуков) — sealed-интерфейсы с вариантом `Unknown`, сохраняющим исходный JSON; он используется для тега, неизвестного этой версии, и для данных, не соответствующих контракту, поэтому одно странное событие никогда не ломает поток. Остальные объединения — value-классы над `JsonElement` с типизированными методами доступа (`asString()`, `asBoolean()`, ...). 64-битные целые — это `Long`; даты остаются строками RFC 3339.
+
+Совместимость: модели — это data-классы, а API со временем добавляет свойства. Новое необязательное свойство совместимо на уровне исходного кода, если аргументы передаются по имени, но оно меняет конструктор, `copy` и `componentN` класса, поэтому не сохраняет бинарную совместимость и сдвигает позиционную деструктуризацию. Создавайте модели с именованными аргументами, не деструктурируйте их и перекомпилируйте код под новую версию SDK, а не просто подменяйте jar; публичный API каждого выпуска зафиксирован в `api/tungo-sdk-kotlin.api`.
+
+Там, где API в запросе различает отсутствующее свойство и `null`, свойство имеет тип `NullableField`:
+
+```kotlin
+client.webhooks.updateEndpoint("ep_1", WebhookEndpointPatch(channels = NullableField.Null))                 // clear
+client.webhooks.updateEndpoint("ep_1", WebhookEndpointPatch(channels = NullableField.of(listOf("billing")))) // set
+client.webhooks.updateEndpoint("ep_1", WebhookEndpointPatch(enabled = false))                                // leave channels as they are
+```
+
+## Долгие операции
+
+Помощники опрашивают задачу, пока она не достигнет конечного состояния, с интервалом, растущим от 1 s до 5 s, и общим сроком; когда срок истекает, они выбрасывают `TungoWaitTimeoutException` (подкласс `TungoTimeoutException`, поэтому существующие обработчики продолжают работать; на сервере ничего не отменяется).
+
+```kotlin
+val run = client.automations.runScenarioAndWait("sc_1", timeout = 5.minutes)
+println("${run.state}: ${run.answer}")
+
+val job = client.batches.waitForBatch("job_1")
+println(job.running)
+```
+
+## Примеры
+
+Фрагменты кода этого README компилируются при каждой сборке и, кроме быстрого старта, запускаются тестами на локальной имитации API: см. [`examples/`](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/examples/src/main/kotlin/kz/tungo/sdk/kotlin/examples). Быстрый старт запускается так: `TUNGO_API_KEY=... ./gradlew :examples:run`.
+
 ## Справочник API
 
-Создано из контракта API платформы Tungo: **ресурсов — 15, методов — 100, типов событий вебхуков — 22**.
+Создано из контракта API платформы Tungo: **ресурсов — 13, методов — 83, типов событий вебхуков — 20**.
 
 | Ресурс | Описание | Методы |
 | --- | --- | --- |
-| `client.workspaces` | Организации (workspace), доступные ключу API | `list` |
+| `client.workspaces` | Организации (workspace), доступные ключу API, и остаток баланса платформы | `list` · `getBalance` |
 | `client.companies` | Компании организации и их карточки | `list` · `get` |
-| `client.platform` | Баланс платформы, книга движений, отчёты о расходе, лимиты, аудит и тарифы моделей | `listUsageRates` · `getAccount` · `getAudit / getAuditAll` · `getLedger / getLedgerAll` · `listLimits` · `listRequests / listRequestsAll` · `getUsage` |
-| `client.apiKeys` | Сведения о текущем ключе API и статистика его расхода | `getCurrent` · `getCurrentUsage` · `getUsage` |
-| `client.webhooks` | Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` · `getUsage` |
-| `client.chat` | Диалоги с ИИ-бухгалтером: вопросы, потоковый чат (SSE), подсчёт токенов и история | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `listMentions` · `getRatingOptions` · `listSuggestions` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `update` · `delete` · `answer / answerStream` · `listEvents` · `rateMessage` · `deleteMessageRating` · `rate` · `dismissRating` · `stop` · `translateThinking` |
-| `client.proposals` | Предложения документов ИИ-бухгалтера: просмотр, одобрение записи в 1С и отклонение | `list / listAll` · `approveBatch` · `get` · `approve` · `reject` · `requestApproval` |
+| `client.apiKeys` | Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут | `getCurrent` |
+| `client.webhooks` | Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи | `listEndpoints / listEndpointsAll` · `createEndpoint` · `getEndpoint` · `updateEndpoint` · `deleteEndpoint` · `listEndpointAttempts / listEndpointAttemptsAll` · `rotateEndpointSecret` · `testEndpoint` · `listEventTypes` · `listMessages / listMessagesAll` · `listMessageAttempts / listMessageAttemptsAll` · `resendMessage` |
+| `client.chat` | Диалоги с ИИ-бухгалтером: вопросы, потоковый чат (SSE), подсчёт токенов и история | `list / listAll` · `create / createStream` · `countTokens` · `listFiles / listFilesAll` · `createUpload` · `deleteUpload` · `putUploadPart` · `get` · `delete` · `answer / answerStream` · `listEvents` · `downloadFile` · `stop` |
+| `client.proposals` | Предложения документов ИИ-бухгалтера: просмотр, одобрение записи в 1С и отклонение | `list / listAll` · `approveBatch` · `get` · `approve` · `export` · `reject` · `requestApproval` |
 | `client.feed` | Лента событий и предложений компании (страницы и живой поток SSE) | `get / getAll` · `listEvents` |
-| `client.batches` | Пачки обработки банковских выписок, входящих ЭСФ и DirectBank | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
+| `client.batches` | Пачки обработки банковских выписок, входящих ЭСФ и DirectBank | `list / listAll` · `createBankStatement` · `createEsfPurchases` · `get` · `listEvents` · `export` · `stop` · `getSummary` · `listStatements / listStatementsAll` · `pollDirectbank` |
 | `client.esf` | Входящие и исходящие электронные счета-фактуры (ИС ЭСФ) | `getIncoming / getIncomingAll` · `getOutgoing / getOutgoingAll` |
 | `client.forms` | Налоговые формы (ФНО 100.00 и др.): сборка, проверка ИСНА и разрывы данных | `list` · `build` · `listDataGaps` · `getIsna` · `listNotes` |
 | `client.onec` | Состояние подключения компании к базе 1С | `getStatus` |
-| `client.automations` | Автоматизации компании: входящие хуки, сценарии, цепочки шагов, запуски и уровень автономности ИИ | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` · `putAutonomy` |
+| `client.automations` | Автоматизации компании: входящие хуки, сценарии, цепочки шагов, запуски и уровень автономности ИИ | `postHook` · `listHooks` · `createHook` · `getHook` · `updateHook` · `deleteHook` · `rotateHook` · `testHook` · `listRuns / listRunsAll` · `getRun` · `cancelRun` · `retryRun` · `listScenarios` · `createScenario` · `getScenario` · `putScenario` · `updateScenario` · `deleteScenario` · `runScenario` · `getState` · `putState` · `getAutonomy` |
 | `client.verification` | Публичная проверка электронной подписи документов Tungo: по коду, по файлу, по блоку QR и ключи подписи (без ключа API) | `listKeys` · `verifyQr` · `get` · `check` |
-| `client.releases` | Публичный список загрузок: расширение 1С и Tungo Connector (без ключа API) | `list` |
 
 ## Другие SDK
 
@@ -302,7 +363,7 @@ println(TungoMoney.isValidBinIin("990140000017"))
 | --- | --- | --- |
 | TypeScript | [tungo-sdk-typescript](https://github.com/TungoAI/tungo-sdk-typescript) | `@tungoai/sdk` |
 | Python | [tungo-sdk-python](https://github.com/TungoAI/tungo-sdk-python) | `tungoai` |
-| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go` |
+| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go/v2` |
 | Rust | [tungo-sdk-rust](https://github.com/TungoAI/tungo-sdk-rust) | `tungo-sdk` |
 | PHP | [tungo-sdk-php](https://github.com/TungoAI/tungo-sdk-php) | `tungo/sdk` |
 | Java | [tungo-sdk-java](https://github.com/TungoAI/tungo-sdk-java) | `kz.tungo:tungo-sdk` |
@@ -313,9 +374,9 @@ println(TungoMoney.isValidBinIin("990140000017"))
 
 ## Версии и поддержка
 
-Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md). Этот README описывает версию 1.0.0.
+Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.0.
 
-Код создаётся генератором: пишите о проблемах и идеях в [обращения](https://github.com/TungoAI/tungo-sdk-kotlin/issues), а не присылайте правки к созданным файлам. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/SECURITY.md).
+С вопросами и проблемами обращайтесь в поддержку в [личном кабинете Tungo](https://app.tungo.kz). Код создаётся генератором из контракта API, и правка созданного файла затирается при следующей генерации, поэтому опишите нужное изменение в обращении, а не присылайте pull request. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/SECURITY.md).
 
 ## Лицензия
 

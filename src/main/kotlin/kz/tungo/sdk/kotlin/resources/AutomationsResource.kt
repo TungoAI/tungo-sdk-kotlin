@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -457,23 +458,6 @@ public class AutomationsResource internal constructor(internal val engine: HttpE
         requestOptions: RequestOptions = RequestOptions.Default,
     ): CompanyAutonomy =
         withRawResponse.getAutonomy(companyId, requestOptions).body
-
-    /**
-     * Изменить доверие ИИ в компании
-     *
-     * `PUT /v1/companies/{co}/autonomy`
-     *
-     * Required permission: `workspace owner/admin (поднять) | automations.manage (снизить)`.
-     *
-     * @param body the request body
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun putAutonomy(
-        body: CompanyAutonomyInput,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): CompanyAutonomy =
-        withRawResponse.putAutonomy(body, companyId, requestOptions).body
 
     /** Variant of [AutomationsResource] whose functions also return the response status and headers. */
     public inner class WithRawResponse internal constructor() {
@@ -1019,32 +1003,6 @@ public class AutomationsResource internal constructor(internal val engine: HttpE
                     method = "GET",
                     path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/autonomy",
                     auth = AuthMode.KEY,
-                ),
-                requestOptions,
-                CompanyAutonomy.serializer(),
-            )
-
-        /**
-         * Изменить доверие ИИ в компании
-         *
-         * `PUT /v1/companies/{co}/autonomy`
-         *
-         * Required permission: `workspace owner/admin (поднять) | automations.manage (снизить)`.
-         *
-         * @param body the request body
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun putAutonomy(
-            body: CompanyAutonomyInput,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<CompanyAutonomy> =
-            engine.json(
-                RequestSpec(
-                    method = "PUT",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/autonomy",
-                    auth = AuthMode.KEY,
-                    payload = engine.jsonPayload(CompanyAutonomyInput.serializer(), body),
                 ),
                 requestOptions,
                 CompanyAutonomy.serializer(),

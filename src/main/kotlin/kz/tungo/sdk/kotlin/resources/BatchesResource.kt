@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -153,6 +154,27 @@ public class BatchesResource internal constructor(internal val engine: HttpEngin
     ): Flow<ChatEvent> = flow {
         withRawResponse.listEvents(id, companyId, requestOptions) { emitAll(it.events) }
     }
+
+    /**
+     * Скачать результат задания файлом
+     *
+     * `GET /v1/companies/{co}/batch/{id}/export`
+     *
+     * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
+     *
+     * Required permission: `company.read`.
+     *
+     * @param id id задания пачки (bat_…) — поле id из ответа запуска задания, из GET …/batch или batch_id из ленты
+     * @param format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+     * @param companyId the company; by default the company of the client
+     */
+    public suspend fun export(
+        id: String,
+        format: GetCompanyBatchExportFormat? = null,
+        companyId: String? = null,
+        requestOptions: RequestOptions = RequestOptions.Default,
+    ): DownloadedFile =
+        withRawResponse.export(id, format, companyId, requestOptions).body
 
     /**
      * Остановить задание
@@ -369,6 +391,35 @@ public class BatchesResource internal constructor(internal val engine: HttpEngin
                 ChatEvent.serializer(),
                 StreamKind.union { ChatEvent.Unknown("error", it) },
                 block,
+            )
+
+        /**
+         * Скачать результат задания файлом
+         *
+         * `GET /v1/companies/{co}/batch/{id}/export`
+         *
+         * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
+         *
+         * Required permission: `company.read`.
+         *
+         * @param id id задания пачки (bat_…) — поле id из ответа запуска задания, из GET …/batch или batch_id из ленты
+         * @param format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+         * @param companyId the company; by default the company of the client
+         */
+        public suspend fun export(
+            id: String,
+            format: GetCompanyBatchExportFormat? = null,
+            companyId: String? = null,
+            requestOptions: RequestOptions = RequestOptions.Default,
+        ): ApiResponse<DownloadedFile> =
+            engine.download(
+                RequestSpec(
+                    method = "GET",
+                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/batch/" + pathSegment("id", id) + "/export",
+                    auth = AuthMode.KEY,
+                    query = QueryBuilder().add("format", format?.value),
+                ),
+                requestOptions,
             )
 
         /**

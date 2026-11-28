@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -411,21 +412,6 @@ public class WebhooksResource internal constructor(internal val engine: HttpEngi
         withRawResponse.resendMessage(id, body, workspaceId, requestOptions)
     }
 
-    /**
-     * Счётчик событий месяца
-     *
-     * `GET /v1/workspaces/{ws}/webhooks/usage`
-     *
-     * Required permission: `Владелец или админ workspace; ключ API — с правом webhooks.manage`.
-     *
-     * @param workspaceId the workspace; by default the workspace of the client
-     */
-    public suspend fun getUsage(
-        workspaceId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): WebhookUsage =
-        withRawResponse.getUsage(workspaceId, requestOptions).body
-
     /** Variant of [WebhooksResource] whose functions also return the response status and headers. */
     public inner class WithRawResponse internal constructor() {
         /**
@@ -633,29 +619,6 @@ public class WebhooksResource internal constructor(internal val engine: HttpEngi
                     idempotent = true,
                 ),
                 requestOptions,
-            )
-
-        /**
-         * Счётчик событий месяца
-         *
-         * `GET /v1/workspaces/{ws}/webhooks/usage`
-         *
-         * Required permission: `Владелец или админ workspace; ключ API — с правом webhooks.manage`.
-         *
-         * @param workspaceId the workspace; by default the workspace of the client
-         */
-        public suspend fun getUsage(
-            workspaceId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<WebhookUsage> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/workspaces/" + pathSegment("workspaceId", engine.workspaceId(workspaceId)) + "/webhooks/usage",
-                    auth = AuthMode.KEY,
-                ),
-                requestOptions,
-                WebhookUsage.serializer(),
             )
     }
 }

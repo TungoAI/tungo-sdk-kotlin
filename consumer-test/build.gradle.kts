@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation("kz.tungo:tungo-sdk-kotlin:1.0.0") // x-release-version
+    implementation("kz.tungo:tungo-sdk-kotlin:2.0.0") // x-release-version
 }
 
 kotlin {

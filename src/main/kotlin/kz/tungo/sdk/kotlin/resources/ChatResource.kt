@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -211,61 +212,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
     }
 
     /**
-     * Что можно упомянуть через «@»
-     *
-     * `GET /v1/companies/{co}/chat/mentions`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param limit Сколько на каждый вид: 1–20, по умолчанию 8
-     * @param q Что ищем: часть номера, названия, имени; у контрагента — от 2 знаков (или БИН цифрами). Пусто — свежие предложения и задания
-     * @param types Виды через запятую; по умолчанию все. `proposal` — предложение (документ для 1С), id — его номер P-000123; `counterparty` — контрагент из 1С компании, id — его ссылка из поиска; `batch` — задание пачки (разбор выписки, в…
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun listMentions(
-        limit: Int? = null,
-        q: String? = null,
-        types: String? = null,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatMentionSearch =
-        withRawResponse.listMentions(limit, q, types, companyId, requestOptions).body
-
-    /**
-     * Что нужно форме оценки: причины «вниз» и предел комментария
-     *
-     * `GET /v1/companies/{co}/chat/rating-options`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param lang Язык названий причин; по умолчанию ru
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun getRatingOptions(
-        lang: ListCompanyChatRatingOptionsLang? = null,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatRatingOptions =
-        withRawResponse.getRatingOptions(lang, companyId, requestOptions).body
-
-    /**
-     * Подсказки пустого чата
-     *
-     * `GET /v1/companies/{co}/chat/suggestions`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param lang Язык текстов — язык интерфейса кабинета. Не передан — язык ответов ИИ из профиля (`kk` — по-казахски, иначе по-русски)
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun listSuggestions(
-        lang: ListCompanyChatSuggestionsLang? = null,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatSuggestions =
-        withRawResponse.listSuggestions(lang, companyId, requestOptions).body
-
-    /**
      * Начать загрузку архива к сообщению
      *
      * `POST /v1/companies/{co}/chat/uploads`
@@ -335,25 +281,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
         requestOptions: RequestOptions = RequestOptions.Default,
     ): ChatDialog =
         withRawResponse.get(id, companyId, requestOptions).body
-
-    /**
-     * Переименовать свой разговор
-     *
-     * `PATCH /v1/companies/{co}/chat/{id}`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param body the request body
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun update(
-        id: String,
-        body: ChatDialogPatch,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatDialogRenamed =
-        withRawResponse.update(id, body, companyId, requestOptions).body
 
     /**
      * Стереть свой разговор
@@ -438,80 +365,25 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
     }
 
     /**
-     * Оценить ответ ИИ: палец вверх или вниз
+     * Скачать файл, собранный ИИ
      *
-     * `PUT /v1/companies/{co}/chat/{id}/messages/{turn}/rating`
+     * `GET /v1/companies/{co}/chat/{id}/files/{file}`
      *
-     * Required permission: `chat.use`.
-     *
-     * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-     * @param body the request body
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun rateMessage(
-        id: String,
-        turn: String,
-        body: ChatMessageRatingBody,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatMessageRated =
-        withRawResponse.rateMessage(id, turn, body, companyId, requestOptions).body
-
-    /**
-     * Снять свою оценку ответа
-     *
-     * `DELETE /v1/companies/{co}/chat/{id}/messages/{turn}/rating`
+     * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
      *
      * Required permission: `chat.use`.
      *
      * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
+     * @param file id файла (file_…)
      * @param companyId the company; by default the company of the client
      */
-    public suspend fun deleteMessageRating(
+    public suspend fun downloadFile(
         id: String,
-        turn: String,
+        file: String,
         companyId: String? = null,
         requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatMessageRated =
-        withRawResponse.deleteMessageRating(id, turn, companyId, requestOptions).body
-
-    /**
-     * Оценить разговор целиком: от 1 до 5
-     *
-     * `PUT /v1/companies/{co}/chat/{id}/rating`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param body the request body
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun rate(
-        id: String,
-        body: ChatDialogRatingBody,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatDialogRated =
-        withRawResponse.rate(id, body, companyId, requestOptions).body
-
-    /**
-     * Не сейчас: закрыть предложение оценить разговор
-     *
-     * `POST /v1/companies/{co}/chat/{id}/rating/dismiss`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun dismissRating(
-        id: String,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatRatingDismissed =
-        withRawResponse.dismissRating(id, companyId, requestOptions).body
+    ): DownloadedFile =
+        withRawResponse.downloadFile(id, file, companyId, requestOptions).body
 
     /**
      * Остановить ход или закрыть открытый вопрос
@@ -529,25 +401,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
         requestOptions: RequestOptions = RequestOptions.Default,
     ): ChatStopResult =
         withRawResponse.stop(id, companyId, requestOptions).body
-
-    /**
-     * Перевести размышление на русский
-     *
-     * `POST /v1/companies/{co}/chat/{id}/thinking/{tid}/translate`
-     *
-     * Required permission: `chat.use`.
-     *
-     * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-     * @param tid id блока размышления не по-русски (16 hex): тот же в событии thinking и в истории
-     * @param companyId the company; by default the company of the client
-     */
-    public suspend fun translateThinking(
-        id: String,
-        tid: String,
-        companyId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ChatThinkingTranslation =
-        withRawResponse.translateThinking(id, tid, companyId, requestOptions).body
 
     /** Variant of [ChatResource] whose functions also return the response status and headers. */
     public inner class WithRawResponse internal constructor() {
@@ -638,88 +491,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
                 ),
                 requestOptions,
                 ChatTokenCount.serializer(),
-            )
-
-        /**
-         * Что можно упомянуть через «@»
-         *
-         * `GET /v1/companies/{co}/chat/mentions`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param limit Сколько на каждый вид: 1–20, по умолчанию 8
-         * @param q Что ищем: часть номера, названия, имени; у контрагента — от 2 знаков (или БИН цифрами). Пусто — свежие предложения и задания
-         * @param types Виды через запятую; по умолчанию все. `proposal` — предложение (документ для 1С), id — его номер P-000123; `counterparty` — контрагент из 1С компании, id — его ссылка из поиска; `batch` — задание пачки (разбор выписки, в…
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun listMentions(
-            limit: Int? = null,
-            q: String? = null,
-            types: String? = null,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatMentionSearch> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/mentions",
-                    auth = AuthMode.KEY,
-                    query = QueryBuilder().add("limit", limit).add("q", q).add("types", types),
-                ),
-                requestOptions,
-                ChatMentionSearch.serializer(),
-            )
-
-        /**
-         * Что нужно форме оценки: причины «вниз» и предел комментария
-         *
-         * `GET /v1/companies/{co}/chat/rating-options`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param lang Язык названий причин; по умолчанию ru
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun getRatingOptions(
-            lang: ListCompanyChatRatingOptionsLang? = null,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatRatingOptions> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/rating-options",
-                    auth = AuthMode.KEY,
-                    query = QueryBuilder().add("lang", lang?.value),
-                ),
-                requestOptions,
-                ChatRatingOptions.serializer(),
-            )
-
-        /**
-         * Подсказки пустого чата
-         *
-         * `GET /v1/companies/{co}/chat/suggestions`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param lang Язык текстов — язык интерфейса кабинета. Не передан — язык ответов ИИ из профиля (`kk` — по-казахски, иначе по-русски)
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun listSuggestions(
-            lang: ListCompanyChatSuggestionsLang? = null,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatSuggestions> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/suggestions",
-                    auth = AuthMode.KEY,
-                    query = QueryBuilder().add("lang", lang?.value),
-                ),
-                requestOptions,
-                ChatSuggestions.serializer(),
             )
 
         /**
@@ -822,34 +593,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
                 ),
                 requestOptions,
                 ChatDialog.serializer(),
-            )
-
-        /**
-         * Переименовать свой разговор
-         *
-         * `PATCH /v1/companies/{co}/chat/{id}`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param body the request body
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun update(
-            id: String,
-            body: ChatDialogPatch,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatDialogRenamed> =
-            engine.json(
-                RequestSpec(
-                    method = "PATCH",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id),
-                    auth = AuthMode.KEY,
-                    payload = engine.jsonPayload(ChatDialogPatch.serializer(), body),
-                ),
-                requestOptions,
-                ChatDialogRenamed.serializer(),
             )
 
         /**
@@ -977,113 +720,31 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
             )
 
         /**
-         * Оценить ответ ИИ: палец вверх или вниз
+         * Скачать файл, собранный ИИ
          *
-         * `PUT /v1/companies/{co}/chat/{id}/messages/{turn}/rating`
+         * `GET /v1/companies/{co}/chat/{id}/files/{file}`
          *
-         * Required permission: `chat.use`.
-         *
-         * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
-         * @param body the request body
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun rateMessage(
-            id: String,
-            turn: String,
-            body: ChatMessageRatingBody,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatMessageRated> =
-            engine.json(
-                RequestSpec(
-                    method = "PUT",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/messages/" + pathSegment("turn", turn) + "/rating",
-                    auth = AuthMode.KEY,
-                    payload = engine.jsonPayload(ChatMessageRatingBody.serializer(), body),
-                ),
-                requestOptions,
-                ChatMessageRated.serializer(),
-            )
-
-        /**
-         * Снять свою оценку ответа
-         *
-         * `DELETE /v1/companies/{co}/chat/{id}/messages/{turn}/rating`
+         * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
          *
          * Required permission: `chat.use`.
          *
          * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param turn Номер ответа: turn_no сообщения ИИ в истории (он же X-Turn-No)
+         * @param file id файла (file_…)
          * @param companyId the company; by default the company of the client
          */
-        public suspend fun deleteMessageRating(
+        public suspend fun downloadFile(
             id: String,
-            turn: String,
+            file: String,
             companyId: String? = null,
             requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatMessageRated> =
-            engine.json(
+        ): ApiResponse<DownloadedFile> =
+            engine.download(
                 RequestSpec(
-                    method = "DELETE",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/messages/" + pathSegment("turn", turn) + "/rating",
+                    method = "GET",
+                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/files/" + pathSegment("file", file),
                     auth = AuthMode.KEY,
                 ),
                 requestOptions,
-                ChatMessageRated.serializer(),
-            )
-
-        /**
-         * Оценить разговор целиком: от 1 до 5
-         *
-         * `PUT /v1/companies/{co}/chat/{id}/rating`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param body the request body
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun rate(
-            id: String,
-            body: ChatDialogRatingBody,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatDialogRated> =
-            engine.json(
-                RequestSpec(
-                    method = "PUT",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/rating",
-                    auth = AuthMode.KEY,
-                    payload = engine.jsonPayload(ChatDialogRatingBody.serializer(), body),
-                ),
-                requestOptions,
-                ChatDialogRated.serializer(),
-            )
-
-        /**
-         * Не сейчас: закрыть предложение оценить разговор
-         *
-         * `POST /v1/companies/{co}/chat/{id}/rating/dismiss`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun dismissRating(
-            id: String,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatRatingDismissed> =
-            engine.json(
-                RequestSpec(
-                    method = "POST",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/rating/dismiss",
-                    auth = AuthMode.KEY,
-                ),
-                requestOptions,
-                ChatRatingDismissed.serializer(),
             )
 
         /**
@@ -1109,33 +770,6 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
                 ),
                 requestOptions,
                 ChatStopResult.serializer(),
-            )
-
-        /**
-         * Перевести размышление на русский
-         *
-         * `POST /v1/companies/{co}/chat/{id}/thinking/{tid}/translate`
-         *
-         * Required permission: `chat.use`.
-         *
-         * @param id id разговора: dialog_id из ответа (заголовок X-Dialog-Id, поле id в списке разговоров). Обычно UUID; клиент мог задать свой (до 64 знаков A–Z, a–z, 0–9, _ и -)
-         * @param tid id блока размышления не по-русски (16 hex): тот же в событии thinking и в истории
-         * @param companyId the company; by default the company of the client
-         */
-        public suspend fun translateThinking(
-            id: String,
-            tid: String,
-            companyId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ChatThinkingTranslation> =
-            engine.json(
-                RequestSpec(
-                    method = "POST",
-                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/" + pathSegment("id", id) + "/thinking/" + pathSegment("tid", tid) + "/translate",
-                    auth = AuthMode.KEY,
-                ),
-                requestOptions,
-                ChatThinkingTranslation.serializer(),
             )
     }
 }

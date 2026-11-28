@@ -132,7 +132,7 @@ public data class ApiKeySelf(
     @SerialName("write_kinds")
     public val writeKinds: List<String>?,
     /**
-     * Предел записи в 1С по ключу: сумма всех документов, одобренных ключом за день по Алматы, в тиынах. Документ с неизвестным исходом записи (1С не ответила) тоже считается. null — без предела
+     * Предел записи в 1С по ключу: сумма всех документов, одобренных ключом за день по Алматы, в тиынах. Документ с неизвестным исходом записи (1С не ответила) тоже считается. Обязателен для ключа с proposals.approve (иначе 40…
      */
     @SerialName("write_max_amount_per_day_tiyn")
     public val writeMaxAmountPerDayTiyn: Long?,

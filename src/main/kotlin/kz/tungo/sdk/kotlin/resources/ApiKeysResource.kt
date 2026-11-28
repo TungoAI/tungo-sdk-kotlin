@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -22,7 +23,7 @@ import kz.tungo.sdk.kotlin.internal.pathSegment
 import kz.tungo.sdk.kotlin.models.*
 import kz.tungo.sdk.kotlin.streaming.StreamResponse
 
-/** Сведения о текущем ключе API и статистика его расхода */
+/** Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут */
 public class ApiKeysResource internal constructor(internal val engine: HttpEngine) {
     /** The same operations, returning the response status and headers together with the body. */
     public val withRawResponse: WithRawResponse = WithRawResponse()
@@ -36,42 +37,6 @@ public class ApiKeysResource internal constructor(internal val engine: HttpEngin
         requestOptions: RequestOptions = RequestOptions.Default,
     ): ApiKeySelf =
         withRawResponse.getCurrent(requestOptions).body
-
-    /**
-     * Расход ключа, по которому пришёл запрос
-     *
-     * `GET /v1/api-key/usage`
-     *
-     * @param from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     */
-    public suspend fun getCurrentUsage(
-        from: String? = null,
-        to: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ApiKeyUsage =
-        withRawResponse.getCurrentUsage(from, to, requestOptions).body
-
-    /**
-     * Расход ключа за период
-     *
-     * `GET /v1/workspaces/{ws}/api-keys/{id}/usage`
-     *
-     * Required permission: `Владелец или админ workspace; по ключу — свой`.
-     *
-     * @param id id ключа (key_…)
-     * @param from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-     * @param to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-     * @param workspaceId the workspace; by default the workspace of the client
-     */
-    public suspend fun getUsage(
-        id: String,
-        from: String? = null,
-        to: String? = null,
-        workspaceId: String? = null,
-        requestOptions: RequestOptions = RequestOptions.Default,
-    ): ApiKeyUsage =
-        withRawResponse.getUsage(id, from, to, workspaceId, requestOptions).body
 
     /** Variant of [ApiKeysResource] whose functions also return the response status and headers. */
     public inner class WithRawResponse internal constructor() {
@@ -91,60 +56,6 @@ public class ApiKeysResource internal constructor(internal val engine: HttpEngin
                 ),
                 requestOptions,
                 ApiKeySelf.serializer(),
-            )
-
-        /**
-         * Расход ключа, по которому пришёл запрос
-         *
-         * `GET /v1/api-key/usage`
-         *
-         * @param from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-         * @param to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-         */
-        public suspend fun getCurrentUsage(
-            from: String? = null,
-            to: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ApiKeyUsage> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/api-key/usage",
-                    auth = AuthMode.KEY,
-                    query = QueryBuilder().add("from", from).add("to", to),
-                ),
-                requestOptions,
-                ApiKeyUsage.serializer(),
-            )
-
-        /**
-         * Расход ключа за период
-         *
-         * `GET /v1/workspaces/{ws}/api-keys/{id}/usage`
-         *
-         * Required permission: `Владелец или админ workspace; по ключу — свой`.
-         *
-         * @param id id ключа (key_…)
-         * @param from Начало периода, ISO 8601 (включительно). Нет — 1-е число текущего месяца, 00:00 по Алматы
-         * @param to Конец периода, ISO 8601 (не включительно); позже from и не дальше 400 дней от него. Нет — сейчас
-         * @param workspaceId the workspace; by default the workspace of the client
-         */
-        public suspend fun getUsage(
-            id: String,
-            from: String? = null,
-            to: String? = null,
-            workspaceId: String? = null,
-            requestOptions: RequestOptions = RequestOptions.Default,
-        ): ApiResponse<ApiKeyUsage> =
-            engine.json(
-                RequestSpec(
-                    method = "GET",
-                    path = "/v1/workspaces/" + pathSegment("workspaceId", engine.workspaceId(workspaceId)) + "/api-keys/" + pathSegment("id", id) + "/usage",
-                    auth = AuthMode.KEY,
-                    query = QueryBuilder().add("from", from).add("to", to),
-                ),
-                requestOptions,
-                ApiKeyUsage.serializer(),
             )
     }
 }

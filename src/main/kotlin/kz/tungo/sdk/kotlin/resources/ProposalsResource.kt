@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -169,6 +170,27 @@ public class ProposalsResource internal constructor(internal val engine: HttpEng
         withRawResponse.approve(id, body, companyId, requestOptions).body
 
     /**
+     * Скачать документ файлом
+     *
+     * `GET /v1/companies/{co}/proposals/{id}/export`
+     *
+     * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
+     *
+     * Required permission: `company.read`.
+     *
+     * @param id Номер предложения внутри компании: P- и шесть цифр (P-000123). У двух компаний номера могут совпадать
+     * @param format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+     * @param companyId the company; by default the company of the client
+     */
+    public suspend fun export(
+        id: String,
+        format: GetCompanyProposalExportFormat? = null,
+        companyId: String? = null,
+        requestOptions: RequestOptions = RequestOptions.Default,
+    ): DownloadedFile =
+        withRawResponse.export(id, format, companyId, requestOptions).body
+
+    /**
      * Отклонить с причиной
      *
      * `POST /v1/companies/{co}/proposals/{id}/reject`
@@ -287,6 +309,35 @@ public class ProposalsResource internal constructor(internal val engine: HttpEng
                 ),
                 requestOptions,
                 ProposalDecision.serializer(),
+            )
+
+        /**
+         * Скачать документ файлом
+         *
+         * `GET /v1/companies/{co}/proposals/{id}/export`
+         *
+         * Returns the downloaded file: its bytes (read whole into memory), the file name from `Content-Disposition` and the `Content-Type`.
+         *
+         * Required permission: `company.read`.
+         *
+         * @param id Номер предложения внутри компании: P- и шесть цифр (P-000123). У двух компаний номера могут совпадать
+         * @param format Формат файла: xlsx — Excel (все листы); csv — первый лист (UTF-8 с BOM, разделитель — точка с запятой); pdf — все листы разделами на A4 (application/pdf, шрифт вложен: кириллица и казахские буквы). По умолчанию xlsx
+         * @param companyId the company; by default the company of the client
+         */
+        public suspend fun export(
+            id: String,
+            format: GetCompanyProposalExportFormat? = null,
+            companyId: String? = null,
+            requestOptions: RequestOptions = RequestOptions.Default,
+        ): ApiResponse<DownloadedFile> =
+            engine.download(
+                RequestSpec(
+                    method = "GET",
+                    path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/proposals/" + pathSegment("id", id) + "/export",
+                    auth = AuthMode.KEY,
+                    query = QueryBuilder().add("format", format?.value),
+                ),
+                requestOptions,
             )
 
         /**

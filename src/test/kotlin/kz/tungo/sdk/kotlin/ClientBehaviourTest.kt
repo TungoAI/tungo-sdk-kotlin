@@ -97,10 +97,10 @@ class ClientBehaviourTest {
         MockApi().use { api ->
             api.server.enqueue(MockResponse().setResponseCode(404).setBody(Fixtures.error("not_found_error", "нет")))
             api.server.enqueue(MockResponse().setResponseCode(404).setBody(Fixtures.error("not_found_error", "нет")))
-            assertFailsWith<NotFoundException> { api.client { apiKey = null }.platform.listUsageRates() }
+            assertFailsWith<NotFoundException> { api.client { apiKey = null }.verification.listKeys() }
             assertNull(api.take().getHeader("x-api-key"))
             val options = RequestOptions { header("x-api-key", "smuggled"); header("Authorization", "Bearer smuggled") }
-            assertFailsWith<NotFoundException> { api.client().platform.listUsageRates(requestOptions = options) }
+            assertFailsWith<NotFoundException> { api.client().verification.listKeys(requestOptions = options) }
             val request = api.take()
             assertNull(request.getHeader("x-api-key"))
             assertNull(request.getHeader("Authorization"))

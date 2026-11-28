@@ -2,8 +2,10 @@
 package kz.tungo.sdk.kotlin.examples
 
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.PrintStream
 import java.net.InetAddress
+import java.nio.file.Files
 import java.util.Base64
 import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
@@ -157,6 +159,36 @@ class ReadmeExamplesTest {
         val out = example(sse(stream), sse(stream)) { client, _ -> streaming(client) }
         assertTrue("stop reason: end_turn" in out, out)
         assertTrue("dialog d_1, turn 2: Ответ" in out, out)
+    }
+
+    @Test
+    fun downloadsSnippetRuns() {
+        val pdf = byteArrayOf('%'.code.toByte(), 'P'.code.toByte(), 0x00, 0xFF.toByte(), 0xFE.toByte(), 0x80.toByte())
+        val dir = Files.createTempDirectory("tungo-readme").toFile()
+        try {
+            fun file(vararg headers: Pair<String, String>): MockResponse {
+                val response = MockResponse().setResponseCode(200).setHeader("Content-Type", "application/pdf")
+                    .setHeader("x-request-id", "req_1").setBody(okio.Buffer().write(pdf))
+                for ((name, value) in headers) response.setHeader(name, value)
+                return response
+            }
+            val out = example(
+                file("Content-Disposition" to "attachment; filename*=UTF-8''%D0%9F-000123.pdf"),
+                file("Content-Disposition" to "attachment; filename=\"../up.pdf\""),
+                file(),
+            ) { client, server ->
+                downloads(client, dir)
+                assertEquals("format=pdf", server.next().requestUrl!!.encodedQuery)
+                downloads(client, dir)
+                downloads(client, dir)
+            }
+            assertTrue("П-000123.pdf: 6 bytes, application/pdf, request req_1" in out, out)
+            for (name in listOf("П-000123.pdf", ".._up.pdf", "proposal.pdf")) {
+                assertTrue(File(dir, name).readBytes().contentEquals(pdf), name)
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test

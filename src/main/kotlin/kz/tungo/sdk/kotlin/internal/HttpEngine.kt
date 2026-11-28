@@ -33,6 +33,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.ResponseHeaders
 import kz.tungo.sdk.kotlin.TungoClientOptions
@@ -171,9 +172,19 @@ internal class HttpEngine(val options: TungoClientOptions, baseClient: OkHttpCli
         return ApiResponse(Unit, raw.status, raw.headers)
     }
 
+    /**
+     * Downloads a file: the request accepts any media type and the body of the successful
+     * response is kept as bytes, never decoded. Errors, retries and timeouts are those of every
+     * other call; the attempt timeout covers reading the whole body.
+     */
+    suspend fun download(spec: RequestSpec, requestOptions: RequestOptions): ApiResponse<DownloadedFile> {
+        val raw = execute(spec, requestOptions, ACCEPT_ANY)
+        return ApiResponse(DownloadedFile(raw.bytes, raw.status, raw.headers), raw.status, raw.headers)
+    }
+
     /** Sends a request and reads the whole response; non-2xx statuses become exceptions. */
-    suspend fun execute(spec: RequestSpec, requestOptions: RequestOptions): RawResponse {
-        val prepared = prepare(spec, requestOptions, ACCEPT_JSON)
+    suspend fun execute(spec: RequestSpec, requestOptions: RequestOptions, accept: String = ACCEPT_JSON): RawResponse {
+        val prepared = prepare(spec, requestOptions, accept)
         val timeout = requestOptions.timeout ?: options.timeout ?: if (spec.longRunning) LONG_RUNNING_TIMEOUT else DEFAULT_TIMEOUT
         return withRetries(prepared, requestOptions) {
             val call = callClient.newCall(prepared.request)
@@ -488,6 +499,7 @@ internal class HttpEngine(val options: TungoClientOptions, baseClient: OkHttpCli
         const val IDEMPOTENCY_HEADER: String = "Idempotency-Key"
         const val JSON_MEDIA_TYPE: String = "application/json"
         private const val ACCEPT_JSON: String = "application/json"
+        private const val ACCEPT_ANY: String = "*/*"
         private const val ACCEPT_SSE: String = "text/event-stream"
         private const val ERROR_EVENT: String = "error"
         private const val DEFAULT_EVENT: String = "message"

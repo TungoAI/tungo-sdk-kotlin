@@ -10,6 +10,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kz.tungo.sdk.kotlin.ApiResponse
+import kz.tungo.sdk.kotlin.DownloadedFile
 import kz.tungo.sdk.kotlin.Page
 import kz.tungo.sdk.kotlin.RequestOptions
 import kz.tungo.sdk.kotlin.internal.AuthMode
@@ -22,7 +23,7 @@ import kz.tungo.sdk.kotlin.internal.pathSegment
 import kz.tungo.sdk.kotlin.models.*
 import kz.tungo.sdk.kotlin.streaming.StreamResponse
 
-/** Организации (workspace), доступные ключу API */
+/** Организации (workspace), доступные ключу API, и остаток баланса платформы */
 public class WorkspacesResource internal constructor(internal val engine: HttpEngine) {
     /** The same operations, returning the response status and headers together with the body. */
     public val withRawResponse: WithRawResponse = WithRawResponse()
@@ -36,6 +37,19 @@ public class WorkspacesResource internal constructor(internal val engine: HttpEn
         requestOptions: RequestOptions = RequestOptions.Default,
     ): ListWorkspacesResponse =
         withRawResponse.list(requestOptions).body
+
+    /**
+     * Остаток баланса платформы
+     *
+     * `GET /v1/workspaces/{ws}/platform/balance`
+     *
+     * @param workspaceId the workspace; by default the workspace of the client
+     */
+    public suspend fun getBalance(
+        workspaceId: String? = null,
+        requestOptions: RequestOptions = RequestOptions.Default,
+    ): PlatformBalance =
+        withRawResponse.getBalance(workspaceId, requestOptions).body
 
     /** Variant of [WorkspacesResource] whose functions also return the response status and headers. */
     public inner class WithRawResponse internal constructor() {
@@ -55,6 +69,27 @@ public class WorkspacesResource internal constructor(internal val engine: HttpEn
                 ),
                 requestOptions,
                 ListWorkspacesResponse.serializer(),
+            )
+
+        /**
+         * Остаток баланса платформы
+         *
+         * `GET /v1/workspaces/{ws}/platform/balance`
+         *
+         * @param workspaceId the workspace; by default the workspace of the client
+         */
+        public suspend fun getBalance(
+            workspaceId: String? = null,
+            requestOptions: RequestOptions = RequestOptions.Default,
+        ): ApiResponse<PlatformBalance> =
+            engine.json(
+                RequestSpec(
+                    method = "GET",
+                    path = "/v1/workspaces/" + pathSegment("workspaceId", engine.workspaceId(workspaceId)) + "/platform/balance",
+                    auth = AuthMode.KEY,
+                ),
+                requestOptions,
+                PlatformBalance.serializer(),
             )
     }
 }

@@ -42,6 +42,7 @@ import kz.tungo.sdk.kotlin.internal.Errors
 import kz.tungo.sdk.kotlin.internal.QueryBuilder
 import kz.tungo.sdk.kotlin.internal.Retry
 import kz.tungo.sdk.kotlin.internal.SseParser
+import kz.tungo.sdk.kotlin.internal.contentDispositionFilename
 import kz.tungo.sdk.kotlin.internal.pathSegment
 import kz.tungo.sdk.kotlin.models.ChatEvent
 import kz.tungo.sdk.kotlin.models.ChatEventNext
@@ -385,6 +386,21 @@ class ConformanceVectorsTest {
             val cause = case.getValue("cause").jsonPrimitive
             val retryable = if (cause.isString) true else Retry.isRetryableStatus(cause.int)
             assertEquals(case.obj("expect").flag("retry"), repeatable && retryable, case.caseName)
+        }
+    }
+
+    // ---- content_disposition ----
+
+    @Test
+    fun contentDisposition() {
+        val cases = Vectors.cases("content_disposition")
+        assertTrue(cases.size >= 15)
+        for (case in cases) {
+            val header = case.strOrNull("header")
+            val expected = case.obj("expect").strOrNull("filename")
+            assertEquals(expected, contentDispositionFilename(header), case.caseName)
+            val headers = ResponseHeaders(listOfNotNull(header?.let { "Content-Disposition" to it }))
+            assertEquals(expected, DownloadedFile(ByteArray(0), 200, headers).filename, case.caseName)
         }
     }
 

@@ -16,9 +16,7 @@ import kz.tungo.sdk.kotlin.resources.EsfResource
 import kz.tungo.sdk.kotlin.resources.FeedResource
 import kz.tungo.sdk.kotlin.resources.FormsResource
 import kz.tungo.sdk.kotlin.resources.OnecResource
-import kz.tungo.sdk.kotlin.resources.PlatformResource
 import kz.tungo.sdk.kotlin.resources.ProposalsResource
-import kz.tungo.sdk.kotlin.resources.ReleasesResource
 import kz.tungo.sdk.kotlin.resources.VerificationResource
 import kz.tungo.sdk.kotlin.resources.WebhooksResource
 import kz.tungo.sdk.kotlin.resources.WorkspacesResource
@@ -44,16 +42,13 @@ public class TungoClient internal constructor(
 ) : Closeable {
     internal val engine: HttpEngine = HttpEngine(options, httpClient)
 
-    /** Организации (workspace), доступные ключу API */
+    /** Организации (workspace), доступные ключу API, и остаток баланса платформы */
     public val workspaces: WorkspacesResource = WorkspacesResource(engine)
 
     /** Компании организации и их карточки */
     public val companies: CompaniesResource = CompaniesResource(engine)
 
-    /** Баланс платформы, книга движений, отчёты о расходе, лимиты, аудит и тарифы моделей */
-    public val platform: PlatformResource = PlatformResource(engine)
-
-    /** Сведения о текущем ключе API и статистика его расхода */
+    /** Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут */
     public val apiKeys: ApiKeysResource = ApiKeysResource(engine)
 
     /** Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи */
@@ -87,9 +82,6 @@ public class TungoClient internal constructor(
      * Публичная проверка электронной подписи документов Tungo: по коду, по файлу, по блоку QR и ключи подписи (без ключа API)
      */
     public val verification: VerificationResource = VerificationResource(engine)
-
-    /** Публичный список загрузок: расширение 1С и Tungo Connector (без ключа API) */
-    public val releases: ReleasesResource = ReleasesResource(engine)
 
     /**
      * Returns a client with some options changed. It shares the connection pool of this client,

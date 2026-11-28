@@ -3,6 +3,7 @@
 
 package kz.tungo.sdk.kotlin.examples
 
+import java.io.File
 import java.net.InetSocketAddress
 import java.net.Proxy
 import kotlin.time.Duration.Companion.minutes
@@ -25,6 +26,7 @@ import kz.tungo.sdk.kotlin.models.ChatEventError
 import kz.tungo.sdk.kotlin.models.ChatEventText
 import kz.tungo.sdk.kotlin.models.ChatEventTool
 import kz.tungo.sdk.kotlin.models.ChatMessageRequest
+import kz.tungo.sdk.kotlin.models.GetCompanyProposalExportFormat
 import kz.tungo.sdk.kotlin.models.ProposalListItem
 import kz.tungo.sdk.kotlin.models.ProposalPage
 import kz.tungo.sdk.kotlin.models.WebhookEndpointPatch
@@ -141,6 +143,15 @@ suspend fun streaming(client: TungoClient) {
         if (event is ChatEventText) print(event.delta)
     }
     println("dialog ${turn.dialogId}, turn ${turn.turnNo}: ${turn.text}")
+}
+
+suspend fun downloads(client: TungoClient, dir: File) {
+    // Export a proposal as PDF and save it under the name the server suggests.
+    val file = client.proposals.export("P-000123", format = GetCompanyProposalExportFormat.PDF)
+    // The name is the server's suggestion, not a safe path: strip the separators. dir is the target folder.
+    val name = file.filename?.replace(Regex("[/\\\\]"), "_") ?: "proposal.pdf"
+    File(dir, name).writeBytes(file.content)
+    println("$name: ${file.size} bytes, ${file.contentType}, request ${file.requestId}")
 }
 
 suspend fun money() {
