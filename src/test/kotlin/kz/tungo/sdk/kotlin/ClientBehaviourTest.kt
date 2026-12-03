@@ -452,6 +452,28 @@ class ClientBehaviourTest {
     fun chatTurnsHaveALongDefaultTimeout() {
         assertEquals(600.seconds, kz.tungo.sdk.kotlin.internal.HttpEngine.LONG_RUNNING_TIMEOUT)
         assertEquals(60.seconds, kz.tungo.sdk.kotlin.internal.HttpEngine.DEFAULT_TIMEOUT)
+        assertFailsWith<TungoConfigException> { TungoClient { apiKey = "k"; chatTimeout = 0.seconds } }
+    }
+
+    // A client timeout meant for ordinary calls must not cut a chat turn: the retry would get
+    // 409 idempotency_in_progress while the turn goes on and is charged.
+    @Test
+    fun theClientTimeoutDoesNotCutAChatTurn() = runBlocking<Unit> {
+        MockApi().use { api ->
+            api.server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(Fixtures.TURN).setHeadersDelay(500, TimeUnit.MILLISECONDS))
+            val client = api.client { timeout = 100.milliseconds }
+            assertEquals("Готово", client.chat.ask("Сколько НДС?").answer)
+            assertEquals(1, api.server.requestCount)
+            // A timeout given to the call still bounds a chat turn, and so does chatTimeout.
+            api.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+            assertFailsWith<TungoTimeoutException> {
+                client.chat.ask("q", requestOptions = RequestOptions { timeout = 100.milliseconds; maxRetries = 0 })
+            }
+            api.server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+            assertFailsWith<TungoTimeoutException> {
+                api.client { chatTimeout = 100.milliseconds; maxRetries = 0 }.chat.ask("q")
+            }
+        }
     }
 
     // ---- retries and idempotency ----

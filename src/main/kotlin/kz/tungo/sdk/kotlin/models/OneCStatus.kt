@@ -50,4 +50,19 @@ public data class OneCStatus(
     /** Когда подключение меняли, ISO 8601 UTC; null — не подключена */
     @SerialName("updated_at")
     public val updatedAt: String?,
+    /**
+     * Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета, по ключу API поля нет
+     */
+    @SerialName("connector")
+    public val connector: OneCStatusConnector? = null,
+    /**
+     * Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе подключения (свежие первыми): через программу — в той же базе, что за программой (ИдентификаторИнформационнойБазы и метка места); ч…
+     */
+    @SerialName("extension_logins")
+    public val extensionLogins: List<OneCStatusExtensionLoginItem>? = null,
+    /**
+     * Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения в той же базе — пока программа не на связи, чат и одобрение того человека пойдут через расширение. Иначе false
+     */
+    @SerialName("fallback_ready")
+    public val fallbackReady: Boolean? = null,
 )

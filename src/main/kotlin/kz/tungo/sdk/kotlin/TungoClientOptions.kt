@@ -33,9 +33,17 @@ public class TungoClientOptions private constructor(builder: Builder) {
 
     /**
      * Total time allowed for one attempt of a request, including reading the response body.
-     * When it is null the default applies: 60 s, or 600 s for non-streaming chat turns.
+     * When it is null the default applies: 60 s. It does not apply to non-streaming chat turns,
+     * which have [chatTimeout].
      */
     public val timeout: Duration? = builder.timeout
+
+    /**
+     * Total time allowed for one attempt of a non-streaming chat turn (`chat.create`,
+     * `chat.answer`, `chat.ask`), which waits for the whole answer. When it is null the default
+     * applies: 600 s.
+     */
+    public val chatTimeout: Duration? = builder.chatTimeout
 
     /** Time allowed to establish a connection. */
     public val connectTimeout: Duration = builder.connectTimeout
@@ -56,6 +64,7 @@ public class TungoClientOptions private constructor(builder: Builder) {
 
     init {
         if (timeout != null && !timeout.isPositive()) throw TungoConfigException("timeout must be positive")
+        if (chatTimeout != null && !chatTimeout.isPositive()) throw TungoConfigException("chatTimeout must be positive")
         if (!connectTimeout.isPositive()) throw TungoConfigException("connectTimeout must be positive")
         if (!streamIdleTimeout.isPositive()) throw TungoConfigException("streamIdleTimeout must be positive")
         if (maxRetries < 0) throw TungoConfigException("maxRetries must not be negative")
@@ -74,6 +83,7 @@ public class TungoClientOptions private constructor(builder: Builder) {
         b.companyId = companyId
         b.workspaceId = workspaceId
         b.timeout = timeout
+        b.chatTimeout = chatTimeout
         b.connectTimeout = connectTimeout
         b.streamIdleTimeout = streamIdleTimeout
         b.maxRetries = maxRetries
@@ -86,7 +96,7 @@ public class TungoClientOptions private constructor(builder: Builder) {
     /** The API key and the webhook secret are never printed. */
     override fun toString(): String =
         "TungoClientOptions(baseUrl=$baseUrl, apiKey=${redacted(apiKey)}, webhookSecret=${redacted(webhookSecret)}, " +
-            "companyId=$companyId, workspaceId=$workspaceId, timeout=$timeout, maxRetries=$maxRetries)"
+            "companyId=$companyId, workspaceId=$workspaceId, timeout=$timeout, chatTimeout=$chatTimeout, maxRetries=$maxRetries)"
 
     /** Mutable builder of [TungoClientOptions]. */
     @TungoDsl
@@ -106,8 +116,14 @@ public class TungoClientOptions private constructor(builder: Builder) {
         /** Default workspace id. Default: the environment variable TUNGO_WORKSPACE_ID. */
         public var workspaceId: String? = null
 
-        /** Total timeout of one attempt. Default: 60 s, or 600 s for non-streaming chat turns. */
+        /** Total timeout of one attempt. Default: 60 s. Non-streaming chat turns use [chatTimeout]. */
         public var timeout: Duration? = null
+
+        /**
+         * Total timeout of one attempt of a non-streaming chat turn. Default: 600 s. Keep it longer
+         * than a turn may take: a cut turn goes on and is charged on the server.
+         */
+        public var chatTimeout: Duration? = null
 
         /** Connect timeout. Default: 30 s. */
         public var connectTimeout: Duration = 30.seconds

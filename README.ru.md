@@ -38,7 +38,7 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("kz.tungo:tungo-sdk-kotlin:2.0.0")
+    implementation("kz.tungo:tungo-sdk-kotlin:2.0.1")
 }
 ```
 
@@ -48,7 +48,7 @@ Maven:
 <dependency>
   <groupId>kz.tungo</groupId>
   <artifactId>tungo-sdk-kotlin</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 
@@ -97,7 +97,8 @@ val client = TungoClient {
     baseUrl = "https://api.tungo.kz"
     webhookSecret = System.getenv("MY_WEBHOOK_SECRET")
     companyId = "co_01h455vb4pex5vsknk084sn02q" // default for company-scoped calls
-    timeout = 30.seconds
+    timeout = 30.seconds // ordinary calls; default 60 s
+    chatTimeout = 5.minutes // a non-streaming chat turn; default 600 s
     maxRetries = 3
     header("X-Client", "billing-service")
     httpClient = OkHttpClient.Builder().proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("proxy.local", 3128))).build()
@@ -176,7 +177,7 @@ try {
 // For the whole client.
 val client = TungoClient {
     maxRetries = 5
-    timeout = 20.seconds
+    timeout = 20.seconds // not for a chat turn: it keeps chatTimeout, a cut turn goes on and is charged
 }
 
 // For one request, with your own idempotency key.
@@ -374,7 +375,7 @@ println(job.running)
 
 ## Версии и поддержка
 
-Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.0.
+Библиотека следует [семантическому версионированию](https://semver.org/lang/ru/). Промежуточные и исправляющие выпуски совместимы: API растёт добавлениями, а поле или метод, которые уйдут, сначала помечаются устаревшими и живут не меньше шести месяцев. Несовместимые изменения бывают только в новой старшей версии и перечислены, с указаниями по переходу, в [истории изменений](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md). Этот README описывает версию 2.0.1.
 
 С вопросами и проблемами обращайтесь в поддержку в [личном кабинете Tungo](https://app.tungo.kz). Код создаётся генератором из контракта API, и правка созданного файла затирается при следующей генерации, поэтому опишите нужное изменение в обращении, а не присылайте pull request. Об уязвимости сообщайте по [политике безопасности](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/SECURITY.md).
 

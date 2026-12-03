@@ -38,7 +38,7 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("kz.tungo:tungo-sdk-kotlin:2.0.0")
+    implementation("kz.tungo:tungo-sdk-kotlin:2.0.1")
 }
 ```
 
@@ -48,7 +48,7 @@ Maven:
 <dependency>
   <groupId>kz.tungo</groupId>
   <artifactId>tungo-sdk-kotlin</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 
@@ -97,7 +97,8 @@ val client = TungoClient {
     baseUrl = "https://api.tungo.kz"
     webhookSecret = System.getenv("MY_WEBHOOK_SECRET")
     companyId = "co_01h455vb4pex5vsknk084sn02q" // default for company-scoped calls
-    timeout = 30.seconds
+    timeout = 30.seconds // ordinary calls; default 60 s
+    chatTimeout = 5.minutes // a non-streaming chat turn; default 600 s
     maxRetries = 3
     header("X-Client", "billing-service")
     httpClient = OkHttpClient.Builder().proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("proxy.local", 3128))).build()
@@ -176,7 +177,7 @@ try {
 // For the whole client.
 val client = TungoClient {
     maxRetries = 5
-    timeout = 20.seconds
+    timeout = 20.seconds // not for a chat turn: it keeps chatTimeout, a cut turn goes on and is charged
 }
 
 // For one request, with your own idempotency key.
@@ -374,7 +375,7 @@ Tungo платформасы API-інің келісімшартынан жас�
 
 ## Нұсқалар және қолдау
 
-Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.0 нұсқасын сипаттайды.
+Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.1 нұсқасын сипаттайды.
 
 Сұрақтар мен мәселелер бойынша [Tungo жеке кабинетіндегі](https://app.tungo.kz) қолдау қызметіне жүгініңіз. Код API келісімшартынан генератормен жасалады, ал жасалған файлға енгізілген түзету келесі генерация кезінде өшіріледі, сондықтан pull request жібермей, қажетті өзгерісті өтінішіңізде сипаттаңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-kotlin/blob/main/SECURITY.md) бойынша хабарлаңыз.
 

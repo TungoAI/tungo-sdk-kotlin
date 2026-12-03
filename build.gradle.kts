@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "kz.tungo"
-version = "2.0.0" // x-release-version
+version = "2.0.1" // x-release-version
 
 repositories {
     mavenCentral()

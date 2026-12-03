@@ -42,6 +42,9 @@ public data class ChatDialogRating(
     /** Комментарий человека; null — без комментария */
     @SerialName("comment")
     public val comment: String?,
+    /** Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не указано */
+    @SerialName("reason")
+    public val reason: String?,
     /** Оценка разговора: от 1 (плохо) до 5 (отлично) */
     @SerialName("score")
     public val score: Int,

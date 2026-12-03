@@ -61,6 +61,9 @@ public data class ProposalHeader(
     public val contract: ProposalContract? = null,
     @SerialName("counterparty")
     public val counterparty: ProposalParty? = null,
+    /** «По документу» расходного кассового ордера: удостоверение личности получателя */
+    @SerialName("identity_document")
+    public val identityDocument: String? = null,
     @SerialName("organization")
     public val organization: ProposalParty? = null,
     /** Назначение платежа — у банковских документов */
@@ -69,4 +72,14 @@ public data class ProposalHeader(
     /** Включают ли суммы строк НДС (реквизит СуммаВключаетНДС); нет — у документа такого реквизита нет */
     @SerialName("prices_include_vat")
     public val pricesIncludeVat: Boolean? = null,
+    /**
+     * «Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в ордере и по которому кассир выдаёт деньги
+     */
+    @SerialName("print_name")
+    public val printName: String? = null,
+    /**
+     * Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики авансового отчёта
+     */
+    @SerialName("row_parties")
+    public val rowParties: List<ProposalRowParty>? = null,
 )

@@ -89,7 +89,7 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
      *
      * `POST /v1/companies/{co}/chat`
      *
-     * Waits for the complete answer (the default timeout is 600 s); [createStream] delivers it as events.
+     * Waits for the complete answer (the default timeout is the client's chatTimeout, 600 s); [createStream] delivers it as events.
      *
      * Required permission: `chat.use`.
      *
@@ -255,15 +255,17 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
      *
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the request body, sent byte for byte
      * @param companyId the company; by default the company of the client
      */
     public suspend fun putUploadPart(
         upload: String,
         n: String,
+        body: ByteArray,
         companyId: String? = null,
         requestOptions: RequestOptions = RequestOptions.Default,
     ): ChatUploadPart =
-        withRawResponse.putUploadPart(upload, n, companyId, requestOptions).body
+        withRawResponse.putUploadPart(upload, n, body, companyId, requestOptions).body
 
     /**
      * Разговор целиком
@@ -304,7 +306,7 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
      *
      * `POST /v1/companies/{co}/chat/{id}/answer`
      *
-     * Waits for the complete answer (the default timeout is 600 s); [answerStream] delivers it as events.
+     * Waits for the complete answer (the default timeout is the client's chatTimeout, 600 s); [answerStream] delivers it as events.
      *
      * Required permission: `chat.use`.
      *
@@ -409,7 +411,7 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
          *
          * `POST /v1/companies/{co}/chat`
          *
-         * Waits for the complete answer (the default timeout is 600 s); [createStream] delivers it as events.
+         * Waits for the complete answer (the default timeout is the client's chatTimeout, 600 s); [createStream] delivers it as events.
          *
          * Required permission: `chat.use`.
          *
@@ -552,11 +554,13 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
          *
          * @param upload id загрузки (upl_…)
          * @param n Номер части с 0
+         * @param body the request body, sent byte for byte
          * @param companyId the company; by default the company of the client
          */
         public suspend fun putUploadPart(
             upload: String,
             n: String,
+            body: ByteArray,
             companyId: String? = null,
             requestOptions: RequestOptions = RequestOptions.Default,
         ): ApiResponse<ChatUploadPart> =
@@ -565,6 +569,7 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
                     method = "PUT",
                     path = "/v1/companies/" + pathSegment("companyId", engine.companyId(companyId)) + "/chat/uploads/" + pathSegment("upload", upload) + "/parts/" + pathSegment("n", n),
                     auth = AuthMode.KEY,
+                    payload = RequestPayload(body, "application/octet-stream"),
                 ),
                 requestOptions,
                 ChatUploadPart.serializer(),
@@ -625,7 +630,7 @@ public class ChatResource internal constructor(internal val engine: HttpEngine) 
          *
          * `POST /v1/companies/{co}/chat/{id}/answer`
          *
-         * Waits for the complete answer (the default timeout is 600 s); [answerStream] delivers it as events.
+         * Waits for the complete answer (the default timeout is the client's chatTimeout, 600 s); [answerStream] delivers it as events.
          *
          * Required permission: `chat.use`.
          *

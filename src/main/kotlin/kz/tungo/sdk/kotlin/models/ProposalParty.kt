@@ -47,4 +47,9 @@ public data class ProposalParty(
     /** БИН/ИИН — 12 цифр (БИН у юрлица, ИИН у ИП и физлица). Нет — в 1С не заполнен */
     @SerialName("bin")
     public val bin: String? = null,
+    /**
+     * counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация
+     */
+    @SerialName("kind")
+    public val kind: ProposalPartyKind? = null,
 )

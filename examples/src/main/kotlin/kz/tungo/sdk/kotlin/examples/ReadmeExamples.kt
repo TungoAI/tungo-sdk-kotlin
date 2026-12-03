@@ -43,7 +43,8 @@ fun configuredClient(): TungoClient {
         baseUrl = "https://api.tungo.kz"
         webhookSecret = System.getenv("MY_WEBHOOK_SECRET")
         companyId = "co_01h455vb4pex5vsknk084sn02q" // default for company-scoped calls
-        timeout = 30.seconds
+        timeout = 30.seconds // ordinary calls; default 60 s
+        chatTimeout = 5.minutes // a non-streaming chat turn; default 600 s
         maxRetries = 3
         header("X-Client", "billing-service")
         httpClient = OkHttpClient.Builder().proxy(Proxy(Proxy.Type.HTTP, InetSocketAddress("proxy.local", 3128))).build()
@@ -94,7 +95,7 @@ fun retryingClient(): TungoClient {
     // For the whole client.
     val client = TungoClient {
         maxRetries = 5
-        timeout = 20.seconds
+        timeout = 20.seconds // not for a chat turn: it keeps chatTimeout, a cut turn goes on and is charged
     }
     return client
 }

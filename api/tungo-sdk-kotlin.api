@@ -171,6 +171,7 @@ public final class kz/tungo/sdk/kotlin/TungoClientOptions {
 	public synthetic fun <init> (Lkz/tungo/sdk/kotlin/TungoClientOptions$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getApiKey ()Ljava/lang/String;
 	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getChatTimeout-FghU774 ()Lkotlin/time/Duration;
 	public final fun getCompanyId ()Ljava/lang/String;
 	public final fun getConnectTimeout-UwyO8pc ()J
 	public final fun getDefaultHeaders ()Ljava/util/Map;
@@ -187,6 +188,7 @@ public final class kz/tungo/sdk/kotlin/TungoClientOptions {
 public final class kz/tungo/sdk/kotlin/TungoClientOptions$Builder {
 	public final fun getApiKey ()Ljava/lang/String;
 	public final fun getBaseUrl ()Ljava/lang/String;
+	public final fun getChatTimeout-FghU774 ()Lkotlin/time/Duration;
 	public final fun getCompanyId ()Ljava/lang/String;
 	public final fun getConnectTimeout-UwyO8pc ()J
 	public final fun getHttpClient ()Lokhttp3/OkHttpClient;
@@ -198,6 +200,7 @@ public final class kz/tungo/sdk/kotlin/TungoClientOptions$Builder {
 	public final fun header (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun setApiKey (Ljava/lang/String;)V
 	public final fun setBaseUrl (Ljava/lang/String;)V
+	public final fun setChatTimeout-BwNAW2A (Lkotlin/time/Duration;)V
 	public final fun setCompanyId (Ljava/lang/String;)V
 	public final fun setConnectTimeout-LRDsOJo (J)V
 	public final fun setHttpClient (Lokhttp3/OkHttpClient;)V
@@ -17761,8 +17764,8 @@ public final class kz/tungo/sdk/kotlin/resources/ChatResource {
 	public static synthetic fun listFiles-2fDFR6Q$default (Lkz/tungo/sdk/kotlin/resources/ChatResource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun listFilesAll-01W8DxE (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;)Lkotlinx/coroutines/flow/Flow;
 	public static synthetic fun listFilesAll-01W8DxE$default (Lkz/tungo/sdk/kotlin/resources/ChatResource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;ILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
-	public final fun putUploadPart (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun putUploadPart$default (Lkz/tungo/sdk/kotlin/resources/ChatResource;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun putUploadPart (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putUploadPart$default (Lkz/tungo/sdk/kotlin/resources/ChatResource;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun stop (Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun stop$default (Lkz/tungo/sdk/kotlin/resources/ChatResource;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
@@ -17790,8 +17793,8 @@ public final class kz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse {
 	public static synthetic fun get$default (Lkz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun listEvents (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun listEvents$default (Lkz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public final fun putUploadPart (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun putUploadPart$default (Lkz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun putUploadPart (Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun putUploadPart$default (Lkz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse;Ljava/lang/String;Ljava/lang/String;[BLjava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun stop (Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun stop$default (Lkz/tungo/sdk/kotlin/resources/ChatResource$WithRawResponse;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/RequestOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }

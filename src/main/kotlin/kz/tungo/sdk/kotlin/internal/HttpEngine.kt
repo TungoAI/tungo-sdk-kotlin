@@ -185,7 +185,9 @@ internal class HttpEngine(val options: TungoClientOptions, baseClient: OkHttpCli
     /** Sends a request and reads the whole response; non-2xx statuses become exceptions. */
     suspend fun execute(spec: RequestSpec, requestOptions: RequestOptions, accept: String = ACCEPT_JSON): RawResponse {
         val prepared = prepare(spec, requestOptions, accept)
-        val timeout = requestOptions.timeout ?: options.timeout ?: if (spec.longRunning) LONG_RUNNING_TIMEOUT else DEFAULT_TIMEOUT
+        // The client's timeout is for ordinary calls: a chat turn has its own (chatTimeout).
+        val timeout = requestOptions.timeout
+            ?: if (spec.longRunning) options.chatTimeout ?: LONG_RUNNING_TIMEOUT else options.timeout ?: DEFAULT_TIMEOUT
         return withRetries(prepared, requestOptions) {
             val call = callClient.newCall(prepared.request)
             call.timeout().timeout(timeout.inWholeMilliseconds, TimeUnit.MILLISECONDS)

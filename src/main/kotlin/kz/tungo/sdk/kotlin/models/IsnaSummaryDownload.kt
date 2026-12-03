@@ -39,7 +39,7 @@ public data class IsnaSummaryDownload(
     /** Подпись кнопки скачивания */
     @SerialName("button")
     public val button: String,
-    /** Адрес экрана формы в приложении Tungo (/reporting/form?form=…&period=…) */
+    /** Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&period=…) */
     @SerialName("screen")
     public val screen: String,
 )
