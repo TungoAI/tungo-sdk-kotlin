@@ -5901,15 +5901,17 @@ public final class kz/tungo/sdk/kotlin/models/ChatDialogList$Companion {
 
 public final class kz/tungo/sdk/kotlin/models/ChatDialogRating {
 	public static final field Companion Lkz/tungo/sdk/kotlin/models/ChatDialogRating$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;I)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()I
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;I)Lkz/tungo/sdk/kotlin/models/ChatDialogRating;
-	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/ChatDialogRating;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ChatDialogRating;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)Lkz/tungo/sdk/kotlin/models/ChatDialogRating;
+	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/ChatDialogRating;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ChatDialogRating;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAt ()Ljava/lang/String;
 	public final fun getComment ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
 	public final fun getScore ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -12008,15 +12010,22 @@ public final class kz/tungo/sdk/kotlin/models/OneCGateway$Companion {
 
 public final class kz/tungo/sdk/kotlin/models/OneCStatus {
 	public static final field Companion Lkz/tungo/sdk/kotlin/models/OneCStatus$Companion;
-	public synthetic fun <init> (ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;Ljava/util/List;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;Ljava/util/List;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component2-RN24Qoc ()Ljava/lang/String;
 	public final fun component3 ()Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;
 	public final fun component4 ()Ljava/lang/String;
-	public final fun copy-OLRuaSU (ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/OneCStatus;
-	public static synthetic fun copy-OLRuaSU$default (Lkz/tungo/sdk/kotlin/models/OneCStatus;ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/OneCStatus;
+	public final fun component5 ()Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;
+	public final fun component6 ()Ljava/util/List;
+	public final fun component7 ()Ljava/lang/Boolean;
+	public final fun copy-vdQciwE (ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;Ljava/util/List;Ljava/lang/Boolean;)Lkz/tungo/sdk/kotlin/models/OneCStatus;
+	public static synthetic fun copy-vdQciwE$default (Lkz/tungo/sdk/kotlin/models/OneCStatus;ZLjava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;Ljava/util/List;Ljava/lang/Boolean;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/OneCStatus;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConnected ()Z
+	public final fun getConnector ()Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;
+	public final fun getExtensionLogins ()Ljava/util/List;
+	public final fun getFallbackReady ()Ljava/lang/Boolean;
 	public final fun getGateway-RN24Qoc ()Ljava/lang/String;
 	public final fun getLastCheck ()Lkz/tungo/sdk/kotlin/models/OneCStatusLastCheck;
 	public final fun getUpdatedAt ()Ljava/lang/String;
@@ -12036,6 +12045,76 @@ public synthetic class kz/tungo/sdk/kotlin/models/OneCStatus$$serializer : kotli
 }
 
 public final class kz/tungo/sdk/kotlin/models/OneCStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/OneCStatusConnector {
+	public static final field Companion Lkz/tungo/sdk/kotlin/models/OneCStatusConnector$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;Z)Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;
+	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseName ()Ljava/lang/String;
+	public final fun getHostname ()Ljava/lang/String;
+	public final fun getInUse ()Z
+	public final fun getLastSeenAt ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getOnline ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class kz/tungo/sdk/kotlin/models/OneCStatusConnector$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lkz/tungo/sdk/kotlin/models/OneCStatusConnector$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lkz/tungo/sdk/kotlin/models/OneCStatusConnector;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/OneCStatusConnector$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem {
+	public static final field Companion Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem;
+	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseName ()Ljava/lang/String;
+	public final fun getLastSeenAt ()Ljava/lang/String;
+	public final fun getOnecUser ()Ljava/lang/String;
+	public final fun getUserName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class kz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lkz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/OneCStatusExtensionLoginItem$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -12679,13 +12758,16 @@ public final class kz/tungo/sdk/kotlin/models/ProposalDocument$Companion {
 
 public final class kz/tungo/sdk/kotlin/models/ProposalHeader {
 	public static final field Companion Lkz/tungo/sdk/kotlin/models/ProposalHeader$Companion;
-	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component10 ()Lkz/tungo/sdk/kotlin/models/ProposalParty;
-	public final fun component11 ()Lkz/tungo/sdk/kotlin/models/ProposalParty;
-	public final fun component12 ()Ljava/lang/String;
-	public final fun component13 ()Ljava/lang/Boolean;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Lkz/tungo/sdk/kotlin/models/ProposalParty;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/Boolean;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/util/List;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
@@ -12694,8 +12776,8 @@ public final class kz/tungo/sdk/kotlin/models/ProposalHeader {
 	public final fun component7 ()Lkz/tungo/sdk/kotlin/models/Money;
 	public final fun component8 ()Ljava/lang/String;
 	public final fun component9 ()Lkz/tungo/sdk/kotlin/models/ProposalContract;
-	public final fun copy (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;)Lkz/tungo/sdk/kotlin/models/ProposalHeader;
-	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/ProposalHeader;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ProposalHeader;
+	public final fun copy (Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;)Lkz/tungo/sdk/kotlin/models/ProposalHeader;
+	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/ProposalHeader;Ljava/util/List;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalContract;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/Boolean;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ProposalHeader;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccounts ()Ljava/util/List;
 	public final fun getComment ()Ljava/lang/String;
@@ -12704,10 +12786,13 @@ public final class kz/tungo/sdk/kotlin/models/ProposalHeader {
 	public final fun getDate ()Ljava/lang/String;
 	public final fun getDocumentTitle ()Ljava/lang/String;
 	public final fun getEntitySet ()Ljava/lang/String;
+	public final fun getIdentityDocument ()Ljava/lang/String;
 	public final fun getNet ()Lkz/tungo/sdk/kotlin/models/Money;
 	public final fun getOrganization ()Lkz/tungo/sdk/kotlin/models/ProposalParty;
 	public final fun getPaymentPurpose ()Ljava/lang/String;
 	public final fun getPricesIncludeVat ()Ljava/lang/Boolean;
+	public final fun getPrintName ()Ljava/lang/String;
+	public final fun getRowParties ()Ljava/util/List;
 	public final fun getTotal ()Lkz/tungo/sdk/kotlin/models/Money;
 	public final fun getVat ()Lkz/tungo/sdk/kotlin/models/Money;
 	public fun hashCode ()I
@@ -13128,15 +13213,17 @@ public final class kz/tungo/sdk/kotlin/models/ProposalPage$Companion {
 
 public final class kz/tungo/sdk/kotlin/models/ProposalParty {
 	public static final field Companion Lkz/tungo/sdk/kotlin/models/ProposalParty$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/ProposalParty;
-	public static synthetic fun copy$default (Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ProposalParty;
+	public final fun component4-jINOwBM ()Ljava/lang/String;
+	public final fun copy-N28fyGM (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/ProposalParty;
+	public static synthetic fun copy-N28fyGM$default (Lkz/tungo/sdk/kotlin/models/ProposalParty;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ProposalParty;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBin ()Ljava/lang/String;
+	public final fun getKind-jINOwBM ()Ljava/lang/String;
 	public final fun getName ()Ljava/lang/String;
 	public final fun getRef ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -13155,6 +13242,40 @@ public synthetic class kz/tungo/sdk/kotlin/models/ProposalParty$$serializer : ko
 }
 
 public final class kz/tungo/sdk/kotlin/models/ProposalParty$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalPartyKind {
+	public static final field Companion Lkz/tungo/sdk/kotlin/models/ProposalPartyKind$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/ProposalPartyKind;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public static final fun isKnown-impl (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public synthetic class kz/tungo/sdk/kotlin/models/ProposalPartyKind$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lkz/tungo/sdk/kotlin/models/ProposalPartyKind$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize-4--_d7s (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize-GWxGljg (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalPartyKind$Companion {
+	public final fun getCOUNTERPARTY-gSGw6XU ()Ljava/lang/String;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getINDIVIDUAL-gSGw6XU ()Ljava/lang/String;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -13223,6 +13344,78 @@ public synthetic class kz/tungo/sdk/kotlin/models/ProposalResult$$serializer : k
 }
 
 public final class kz/tungo/sdk/kotlin/models/ProposalResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalRowParty {
+	public static final field Companion Lkz/tungo/sdk/kotlin/models/ProposalRowParty$Companion;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lkz/tungo/sdk/kotlin/models/Money;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6-w9y7_fc ()Ljava/lang/String;
+	public final fun copy-o0yMxPs (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/ProposalRowParty;
+	public static synthetic fun copy-o0yMxPs$default (Lkz/tungo/sdk/kotlin/models/ProposalRowParty;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkz/tungo/sdk/kotlin/models/Money;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lkz/tungo/sdk/kotlin/models/ProposalRowParty;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()Lkz/tungo/sdk/kotlin/models/Money;
+	public final fun getBin ()Ljava/lang/String;
+	public final fun getKind-w9y7_fc ()Ljava/lang/String;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRef ()Ljava/lang/String;
+	public final fun getSection ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public synthetic class kz/tungo/sdk/kotlin/models/ProposalRowParty$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lkz/tungo/sdk/kotlin/models/ProposalRowParty$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lkz/tungo/sdk/kotlin/models/ProposalRowParty;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lkz/tungo/sdk/kotlin/models/ProposalRowParty;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalRowParty$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalRowPartyKind {
+	public static final field Companion Lkz/tungo/sdk/kotlin/models/ProposalRowPartyKind$Companion;
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lkz/tungo/sdk/kotlin/models/ProposalRowPartyKind;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public static final fun isKnown-impl (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public synthetic class kz/tungo/sdk/kotlin/models/ProposalRowPartyKind$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lkz/tungo/sdk/kotlin/models/ProposalRowPartyKind$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun deserialize-ns70DmY (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/String;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun serialize-E3oE_Yo (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/String;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class kz/tungo/sdk/kotlin/models/ProposalRowPartyKind$Companion {
+	public final fun getCOUNTERPARTY-xrurRzo ()Ljava/lang/String;
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getINDIVIDUAL-xrurRzo ()Ljava/lang/String;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

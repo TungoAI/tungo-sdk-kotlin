@@ -27,6 +27,7 @@ Fixes the upload of chat archives in parts; the models follow the platform contr
 ### Changed
 
 - The timeout of the client (`timeout`) no longer cuts a non-streaming chat turn (`chat.create`, `chat.answer`, `ask`): the turn has its own timeout, `chatTimeout`, 600 s by default, as in the TypeScript SDK. Before, a client with a short timeout cut a turn that took longer, retried it with the same `Idempotency-Key`, got 409 `idempotency_in_progress` and failed, while the turn went on and was charged. A timeout given to one call still bounds a chat turn.
+- The data classes `ChatDialogRating`, `OneCStatus`, `ProposalHeader` and `ProposalParty` have the new fields, so their constructors and `copy` take more parameters (binary change of these response models); code that builds them, for example in tests, should pass arguments by name.
 
 ### Fixed
 
